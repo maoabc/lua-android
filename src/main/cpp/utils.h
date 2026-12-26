@@ -33,6 +33,7 @@ void throw_LuaException(JNIEnv *env, const char *msg);
 #define  ALOGD(...)  __android_log_print(ANDROID_LOG_DEBUG, LOG_TAG, __VA_ARGS__)
 #define  ALOGW(...)  __android_log_print(ANDROID_LOG_WARN, LOG_TAG, __VA_ARGS__)
 
+extern jclass cj_func_cls;
 extern jmethodID funcCallMethodId;
 extern jmethodID toStringMethodId;
 extern jmethodID getMessageMethodId;

@@ -183,4 +183,13 @@ class LuaJNI {
     @FastNative
     static native long findRootThread0(long ptr);
 
+    @FastNative
+    static native long createClosure0(CJFunction function);
+
+    @FastNative
+    static native long getCFunction0(long ptr);
+
+    @FastNative
+    static native void freeClosure0(long ptr);
+
 }

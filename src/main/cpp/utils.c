@@ -24,6 +24,7 @@ JNIEnv *getJNIEnv() {
 
 static jclass LuaExceptionClass;
 
+jclass cj_func_cls;
 jmethodID funcCallMethodId;
 jmethodID toStringMethodId;
 jmethodID getMessageMethodId;
@@ -54,6 +55,7 @@ void init_ids(JNIEnv *env) {
 
     jclass funcCls = (*env)->FindClass(env, "mao/commons/jlua/CJFunction");
     funcCallMethodId = (*env)->GetMethodID(env, funcCls, "call", "(J)I");
+    cj_func_cls = (*env)->NewGlobalRef(env, funcCls);
     (*env)->DeleteLocalRef(env, funcCls);
 
     jclass throwableCls = (*env)->FindClass(env, "java/lang/Throwable");

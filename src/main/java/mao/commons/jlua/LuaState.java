@@ -92,7 +92,9 @@ public class LuaState implements Closeable {
             };
         }
         //记录所有根lua_state
-        roots.put(luaState.ptr, new WeakReference<>(luaState));
+        synchronized (roots) {
+            roots.put(luaState.ptr, new WeakReference<>(luaState));
+        }
 
         luaState.openLibs();
         return luaState;
@@ -112,26 +114,28 @@ public class LuaState implements Closeable {
         }
 
         // 查找到根lua_state,回调上下文根据它判断是否需要释放资源
-        final WeakReference<LuaState> root = roots.get(LuaJNI.findRootThread0(luaState.ptr));
-        if (root == null) {
-            throw new LuaException("root lua_state closed");
+        synchronized (roots) {
+            final WeakReference<LuaState> root = roots.get(LuaJNI.findRootThread0(luaState.ptr));
+            if (root == null) {
+                throw new LuaException("root lua_state closed");
+            }
+
+            //生成thread对象，同时把它设置为userdata的value
+            final long ptr = LuaJNI.newContext0(luaState.ptr);
+            final LuaState newL;
+            if (useCriticalNative) {
+                newL = new CallbackFastLuaState(root, ptr);
+            } else {
+                newL = new CallbackLuaState(root, ptr);
+            }
+            //栈底放入错误处理函数
+            newL.pushCFunction(UtilFunctions.traceback());
+            newL.insert(1);
+
+            //现在用于回调的luaState栈底是错误处理函数，栈顶是回调函数或者table(table中多个回调函数）
+
+            return newL;
         }
-
-        //生成thread对象，同时把它设置为userdata的value
-        final long ptr = LuaJNI.newContext0(luaState.ptr);
-        final LuaState newL;
-        if (useCriticalNative) {
-            newL = new CallbackFastLuaState(root, ptr);
-        } else {
-            newL = new CallbackLuaState(root, ptr);
-        }
-        //栈底放入错误处理函数
-        newL.pushCFunction(UtilFunctions.traceback());
-        newL.insert(1);
-
-        //现在用于回调的luaState栈底是错误处理函数，栈顶是回调函数或者table(table中多个回调函数）
-
-        return newL;
     }
 
     /**
@@ -522,7 +526,9 @@ public class LuaState implements Closeable {
     protected final void internalClose() {
         synchronized (this) {
             //删除记录的根lua_state
-            roots.remove(ptr);
+            synchronized (roots) {
+                roots.remove(ptr);
+            }
             if (ptr != 0) {
                 LuaJNI.close0(ptr);
                 ptr = 0;

@@ -9,7 +9,6 @@
 #include "lauxlib.h"
 #include "ffi.h"
 
-static jclass cj_func_cls;
 
 
 static void callback(ffi_cif *cif,
@@ -60,7 +59,7 @@ typedef struct {
 } callback_func_st;
 
 static jlong
-Java_mao_commons_jlua_CJFunction_createClosure0(JNIEnv *env, jclass clazz, jobject function) {
+Java_mao_commons_jlua_LuaJNI_createClosure0(JNIEnv *env, jclass clazz, jobject function) {
 
     callback_func_st *funcSt;
 
@@ -87,14 +86,14 @@ Java_mao_commons_jlua_CJFunction_createClosure0(JNIEnv *env, jclass clazz, jobje
 }
 
 static jlong
-Java_mao_commons_jlua_CJFunction_getCFunction0(JNIEnv *env, jclass clazz, jlong ptr) {
+Java_mao_commons_jlua_LuaJNI_getCFunction0(JNIEnv *env, jclass clazz, jlong ptr) {
     callback_func_st *funcSt = jlong_to_ptr(ptr);
     return ptr_to_jlong(funcSt->func);
 }
 
 
 static void
-Java_mao_commons_jlua_CJFunction_freeClosure0(JNIEnv *env, jclass clazz, jlong ptr) {
+Java_mao_commons_jlua_LuaJNI_freeClosure0(JNIEnv *env, jclass clazz, jlong ptr) {
     callback_func_st *funcSt = jlong_to_ptr(ptr);
     (*env)->DeleteWeakGlobalRef(env, funcSt->closure.user_data);
     ffi_closure_free(funcSt);
@@ -106,17 +105,17 @@ Java_mao_commons_jlua_CJFunction_freeClosure0(JNIEnv *env, jclass clazz, jlong p
 
 
 static const JNINativeMethod methods[] = {
-        {"createClosure0", "(Lmao/commons/jlua/CJFunction;)J", (void *) Java_mao_commons_jlua_CJFunction_createClosure0},
+        {"createClosure0", "(Lmao/commons/jlua/CJFunction;)J", (void *) Java_mao_commons_jlua_LuaJNI_createClosure0},
 
-        {"getCFunction0",  "(J)J",                             (void *) Java_mao_commons_jlua_CJFunction_getCFunction0},
+        {"getCFunction0",  "(J)J",                             (void *) Java_mao_commons_jlua_LuaJNI_getCFunction0},
 
-        {"freeClosure0",   "(J)V",                             (void *) Java_mao_commons_jlua_CJFunction_freeClosure0},
+        {"freeClosure0",   "(J)V",                             (void *) Java_mao_commons_jlua_LuaJNI_freeClosure0},
 
 };
 
 
 jboolean register_ffi_function(JNIEnv *env) {
-    jclass clazz = (*env)->FindClass(env, "mao/commons/jlua/CJFunction");
+    jclass clazz = (*env)->FindClass(env, "mao/commons/jlua/LuaJNI");
     if (clazz == NULL) {
         return JNI_FALSE;
     }
@@ -124,7 +123,6 @@ jboolean register_ffi_function(JNIEnv *env) {
         (*env)->DeleteLocalRef(env, clazz);
         return JNI_FALSE;
     }
-    cj_func_cls = (*env)->NewGlobalRef(env, clazz);
     (*env)->DeleteLocalRef(env, clazz);
 
     return JNI_TRUE;
